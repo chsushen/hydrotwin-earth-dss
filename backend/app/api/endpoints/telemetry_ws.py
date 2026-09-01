@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from ...core.config import settings
 from ...models.schemas import SensorStatus, SensorTelemetry
+from ...engine.sluice_controller import sluice_controller
 
 router = APIRouter()
 
@@ -207,27 +208,43 @@ async def get_cap_alert_broadcast(format: str = "json"):
     }
 
 
+async def _handle_websocket_telemetry(websocket: WebSocket, region: str = "wayanad"):
+    await websocket.accept()
+    try:
+        while True:
+            readings = generate_wayanad_telemetry_snapshot()
+            data = [r.model_dump() for r in readings]
+            gate_data = sluice_controller.get_actuation_status(region=region)
+            payload = {
+                "event": "TELEMETRY_UPDATE",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "frequency_hz": 1.0,
+                "region": "Wayanad, Kerala" if region == "wayanad" else "Minxiong, Taiwan",
+                "stations": data,
+                "gate_actuation": gate_data,
+            }
+            await websocket.send_text(json.dumps(payload))
+            await asyncio.sleep(1.0)  # 1.0 Hz continuous stream
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        await websocket.close()
+
+
 @router.websocket("/ws/telemetry")
 async def websocket_telemetry_stream(websocket: WebSocket):
     """
     Bidirectional WebSocket connection streaming live Wayanad CWC/IMD telemetry,
     river elevation spikes, and flash-flood alert triggers.
     """
-    await websocket.accept()
-    try:
-        while True:
-            readings = generate_wayanad_telemetry_snapshot()
-            data = [r.model_dump() for r in readings]
-            payload = {
-                "event": "TELEMETRY_UPDATE",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "region": "Wayanad, Kerala",
-                "stations": data,
-            }
-            await websocket.send_text(json.dumps(payload))
-            await asyncio.sleep(settings.WS_BROADCAST_INTERVAL_SECONDS)
-    except WebSocketDisconnect:
-        pass
-    except Exception:
-        await websocket.close()
+    await _handle_websocket_telemetry(websocket, region="wayanad")
+
+
+@router.websocket("/ws/live-stream")
+async def websocket_live_stream(websocket: WebSocket):
+    """
+    Standardized 1.0 Hz WebSocket telemetry streaming endpoint emitting continuous
+    flood gauge observations, peak surge alerts, and automated sluice gate actuation telemetry.
+    """
+    await _handle_websocket_telemetry(websocket, region="wayanad")
 

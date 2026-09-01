@@ -42,6 +42,7 @@ async def root():
         "status": "OPERATIONAL",
         "docs_url": "/docs",
         "ws_telemetry_endpoint": "/ws/telemetry",
+        "ws_live_stream_endpoint": "/ws/live-stream",
     }
 
 

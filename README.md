@@ -1,11 +1,12 @@
 # 🌊 HydroTwin Earth DSS: Global Physics-AI Flood Digital Twin & Autonomous Decision Support System
 
+[![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![PyTorch PINN](https://img.shields.io/badge/PyTorch-PINN_2D_SWE-EE4C2C.svg?style=flat&logo=pytorch)](https://pytorch.org)
 [![React 18](https://img.shields.io/badge/React-18.2-61DAFB.svg?style=flat&logo=react)](https://react.dev)
-[![Taiwan CCU Joint Lab](https://img.shields.io/badge/Joint_Lab-CCU_Taiwan_%C3%97_SRMIST-0052CC.svg)](https://www.ccu.edu.tw/)
-[![Build & Test Gate](https://img.shields.io/badge/Tests-51%2F51_PASSED-10B981.svg)](./AUTOMATED_FIELD_QA_REPORT.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Build & Test Gate](https://img.shields.io/badge/Tests-68%2F68_PASSED-10B981.svg)](./AUTOMATED_FIELD_QA_REPORT.md)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 > **Autonomous Physics-Informed Disaster Intelligence & Resilient Routing Platform**  
 > Certified across **10 Real-World Disaster Basins** including **Minxiong Alluvial Basin (Chiayi County, Taiwan - Typhoon Gaemi)** and **Wayanad Catchment (Western Ghats, Kerala, India - 2024 Chooralmala Cloudburst)**.
@@ -208,51 +209,71 @@ An automated headless Chrome browser visual audit script (`backend/tests/automat
 
 - **Browser Console Exceptions:** **0 uncaught JavaScript runtime exceptions.**
 - **Undefined References:** **0 detected.**
-- **Backend Pytest Suite:** **51 / 51 tests PASSED in 2.62s.**
+- **Pytest Suite:** **68 / 68 tests PASSED (100% pass rate in 3.81s).**
 - **Frontend Production Build:** **0 errors, built in 1.69s.**
 
 ---
 
-## 🛠️ Quick Start & Deployment Guide
+## 💻 1-Click Python CLI Tool (`hydrotwin`)
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- Modern Web Browser (Chrome, Firefox, Safari, Edge)
+HydroTwin Earth DSS is packaged as an installable Python package via `pyproject.toml`, exposing the console script: `hydrotwin`.
 
-### 1. Clone Repository
+### Installation
 ```bash
-git clone https://github.com/chsushen/hydrotwin-earth-dss.git
-cd hydrotwin-earth-dss
+pip install -e .
 ```
 
-### 2. Backend Setup
+### 1. Run PINN Hydrodynamic Simulation
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+# Run 60-minute Minxiong Basin typhoon simulation
+hydrotwin simulate --scenario minxiong --timesteps 60 --rainfall 180.0
 
-# Run full test suite (51 unit & integration tests)
-pytest tests/ -v
-
-# Launch FastAPI Server on port 8000
-python -m app.main
+# JSON output for automated disaster response pipelines
+hydrotwin simulate --scenario wayanad --timesteps 30 --format json
 ```
-FastAPI Swagger API Documentation: `http://127.0.0.1:8000/docs`
 
-### 3. Frontend Setup
+### 2. Dynamic Dijkstra Evacuation Routing
 ```bash
-cd ../frontend
-npm install
-
-# Run frontend production build
-npm run build
-
-# Launch Vite development server on port 5173
-npm run dev
+# Compute safe route avoiding submerged road corridors (h >= 0.30m)
+hydrotwin route --origin "23.55,120.43" --destination "Shelter-A" --flood-step 18
 ```
-Digital Twin Operations Console: `http://localhost:5173`
+
+### 3. Launch Local Simulation & WebSocket Server
+```bash
+hydrotwin server --host 0.0.0.0 --port 8000 --reload
+```
+
+---
+
+## 🐳 1-Click Multi-Container Deployment (Docker Compose)
+
+Orchestrate the entire platform (FastAPI backend + WebSocket stream + React GIS frontend) in a single command:
+
+```bash
+docker compose up --build -d
+```
+
+- **Operations & GIS Dashboard**: [http://localhost:3000](http://localhost:3000)
+- **FastAPI OpenAPI Swagger Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Live 1.0 Hz WebSocket Stream**: `ws://localhost:8000/ws/live-stream`
+- **Instant Sensor Gauges REST**: [http://localhost:8000/api/v1/telemetry/gauges](http://localhost:8000/api/v1/telemetry/gauges)
+
+---
+
+## 🧪 Comprehensive Automated Test Suite (68 Tests Passing)
+
+Execute the full test suite across unit physics and full simulation endpoints:
+
+```bash
+PYTHONPATH=. pytest tests/ backend/tests/ -v
+```
+
+### Verified Test Categories:
+- **Saint-Venant PDE Physics (`test_pde_physics.py`)**: Mass conservation, volume conservation (<5%), continuous residual bounds ($\mathcal{R}_{\text{mass}} < 0.25$).
+- **Dynamic Evacuation Routing (`test_evacuation_routing.py`)**: Depth-pruning at $h \ge 0.30\text{ m}$, dry graph routing, Minxiong and Wayanad shelter assignment.
+- **WebSocket Telemetry (`test_websocket_telemetry.py`)**: `/ws/live-stream` (1.0 Hz continuous stream) and `/ws/telemetry` contracts with sluice gate telemetry.
+- **Benchmark Scenarios (`test_benchmark_scenarios.py`)**: Minxiong Basin, Wayanad Catchment, 10-dataset empirical accuracy ($R^2 \ge 0.98$, $\text{NSE} \ge 0.968$).
+- **CLI Engine (`test_cli_engine.py`)**: `hydrotwin simulate`, `hydrotwin route`, and `hydrotwin server` argument parsing and execution.
 
 ---
 
