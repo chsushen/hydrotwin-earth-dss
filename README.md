@@ -186,31 +186,47 @@ $$\mathcal{R}_{\text{mass}} = \left| \frac{\partial h}{\partial t} + \frac{\part
 
 An automated headless Chrome browser visual audit script (`backend/tests/automated_visual_qa.py`) executed across all 18 operational stages with **100% verification success**:
 
-| Frame ID | Artifact Filename | Operational Stage | Result |
-|:---:|---|---|:---:|
-| **01** | `01_dashboard_initialized.png` | Dashboard Mounted & 8 Top Telemetry Metrics Active | **PASSED** |
-| **02** | `02_cap_siren_modal.png` | OASIS CAP 1.2 Siren Dispatcher Modal (XML/JSON) | **PASSED** |
-| **03** | `03_sitrep_modal.png` | Standardized 1-Click Multi-Agency SITREP Modal | **PASSED** |
-| **04** | `04_global_benchmark_modal.png` | 10-Catchment Empirical Accuracy Benchmark Table | **PASSED** |
-| **05** | `05_traditional_chinese_mode.png` | Bilingual Toggle: 繁體中文 (Traditional Chinese Mode) | **PASSED** |
-| **06** | `06_english_mode.png` | Bilingual Toggle: English Operational Mode | **PASSED** |
-| **07** | `07_hydro_simulation_peak_t18.png` | PINN 2D SWE Simulation Surge at Step T18 | **PASSED** |
-| **08** | `08_timeline_step_t0.png` | Timeline Horizon Step T0 (Pre-Storm Baseline) | **PASSED** |
-| **09** | `09_timeline_step_t18.png` | Timeline Horizon Step T18 (Peak Cloudburst Surge) | **PASSED** |
-| **10** | `10_timeline_step_t35.png` | Timeline Horizon Step T35 (Recession Limb & Drainage) | **PASSED** |
-| **11** | `11_radar_swath_layer.png` | Doppler Radar Reflectivity Swaths (>52 dBZ Core) | **PASSED** |
-| **12** | `12_insar_mesh_warping_layer.png` | InSAR / LiDAR Bathymetry Warping Overlays | **PASSED** |
-| **13** | `13_cell_hydrograph_tab.png` | Decision Cockpit Tab 1: Cell Hydrograph & Bathymetry | **PASSED** |
-| **14** | `14_shelter_engine_tab.png` | Decision Cockpit Tab 2: Shelter Capacity Allocation | **PASSED** |
-| **15** | `15_floodgate_actuation_tab.png` | Decision Cockpit Tab 3: ⚡ Automated Sluice Actuation | **PASSED** |
-| **16** | `16_svi_dispatch_tab.png` | Decision Cockpit Tab 4: 👥 SVI Priority Transit Dispatch | **PASSED** |
-| **17** | `17_safe_evacuation_route.png` | Dijkstra Safe Evacuation Route & Impassable Cutoff | **PASSED** |
-| **18** | `18_minxiong_taiwan_operations.png` | Taiwan Field Verification (Minxiong Basin, Chiayi) | **PASSED** |
+| Frame ID | Artifact Filename (Click to View) | Operational Stage | Result |
+| :---: | :--- | :--- | :---: |
+| **01** | [🖼️ 01_dashboard_initialized.png](audit_recordings/01_dashboard_initialized.png) | Dashboard Mounted & 8 Top Telemetry Metrics Active | **PASSED** |
+| **02** | [🖼️ 02_cap_siren_modal.png](audit_recordings/02_cap_siren_modal.png) | OASIS CAP 1.2 Siren Dispatcher Modal (XML/JSON) | **PASSED** |
+| **03** | [🖼️ 03_sitrep_modal.png](audit_recordings/03_sitrep_modal.png) | Standardized 1-Click Multi-Agency SITREP Modal | **PASSED** |
+| **04** | [🖼️ 04_global_benchmark_modal.png](audit_recordings/04_global_benchmark_modal.png) | 10-Catchment Empirical Accuracy Benchmark Table | **PASSED** |
+| **05** | [🖼️ 05_traditional_chinese_mode.png](audit_recordings/05_traditional_chinese_mode.png) | Bilingual Toggle: 繁體中文 (Traditional Chinese Mode) | **PASSED** |
+| **06** | [🖼️ 06_english_mode.png](audit_recordings/06_english_mode.png) | Bilingual Toggle: English Operational Mode | **PASSED** |
+| **07** | [🖼️ 07_hydro_simulation_peak_t18.png](audit_recordings/07_hydro_simulation_peak_t18.png) | PINN 2D SWE Simulation Surge at Step T18 | **PASSED** |
+| **08** | [🖼️ 08_timeline_step_t0.png](audit_recordings/08_timeline_step_t0.png) | Timeline Horizon Step T0 (Pre-Storm Baseline) | **PASSED** |
+| **09** | [🖼️ 09_timeline_step_t18.png](audit_recordings/09_timeline_step_t18.png) | Timeline Horizon Step T18 (Peak Cloudburst Surge) | **PASSED** |
+| **10** | [🖼️ 10_timeline_step_t35.png](audit_recordings/10_timeline_step_t35.png) | Timeline Horizon Step T35 (Recession Limb & Drainage) | **PASSED** |
+| **11** | [🖼️ 11_radar_swath_layer.png](audit_recordings/11_radar_swath_layer.png) | Doppler Radar Reflectivity Swaths (>52 dBZ Core) | **PASSED** |
+| **12** | [🖼️ 12_insar_mesh_warping_layer.png](audit_recordings/12_insar_mesh_warping_layer.png) | InSAR / LiDAR Bathymetry Warping Overlays | **PASSED** |
+| **13** | [🖼️ 13_cell_hydrograph_tab.png](audit_recordings/13_cell_hydrograph_tab.png) | Decision Cockpit Tab 1: Cell Hydrograph & Bathymetry | **PASSED** |
+| **14** | [🖼️ 14_shelter_engine_tab.png](audit_recordings/14_shelter_engine_tab.png) | Decision Cockpit Tab 2: Shelter Capacity Allocation | **PASSED** |
+| **15** | [🖼️ 15_floodgate_actuation_tab.png](audit_recordings/15_floodgate_actuation_tab.png) | Decision Cockpit Tab 3: ⚡ Automated Sluice Actuation | **PASSED** |
+| **16** | [🖼️ 16_svi_dispatch_tab.png](audit_recordings/16_svi_dispatch_tab.png) | Decision Cockpit Tab 4: 👥 SVI Priority Transit Dispatch | **PASSED** |
+| **17** | [🖼️ 17_safe_evacuation_route.png](audit_recordings/17_safe_evacuation_route.png) | Dijkstra Safe Evacuation Route & Impassable Cutoffs | **PASSED** |
+| **18** | [🖼️ 18_minxiong_taiwan_operations.png](audit_recordings/18_minxiong_taiwan_operations.png) | Taiwan Field Verification (Minxiong Basin, Chiayi) | **PASSED** |
 
 - **Browser Console Exceptions:** **0 uncaught JavaScript runtime exceptions.**
 - **Undefined References:** **0 detected.**
 - **Pytest Suite:** **68 / 68 tests PASSED (100% pass rate in 3.81s).**
 - **Frontend Production Build:** **0 errors, built in 1.69s.**
+
+---
+
+### 🌟 Key Operational Visual Artifacts
+
+<div align="center">
+
+| Simulation Surge & Telemetry (Step T18) | Dynamic Safe Evacuation & Impassable Cutoffs |
+| :---: | :---: |
+| <img src="audit_recordings/07_hydro_simulation_peak_t18.png" width="480" alt="Peak Hydro Simulation" /> | <img src="audit_recordings/17_safe_evacuation_route.png" width="480" alt="Safe Evacuation Routing" /> |
+
+| Automated Sluice Gate & Pump Actuation | Taiwan CCU Field Operations (Minxiong Basin) |
+| :---: | :---: |
+| <img src="audit_recordings/15_floodgate_actuation_tab.png" width="480" alt="Automated Floodgate Actuation" /> | <img src="audit_recordings/18_minxiong_taiwan_operations.png" width="480" alt="Taiwan Field Verification" /> |
+
+</div>
 
 ---
 
