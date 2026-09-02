@@ -213,6 +213,8 @@ export default function AIDecisionSupportPanel({
 
   return (
     <aside
+      data-testid="ai-decision-cockpit"
+      className="ai-decision-cockpit"
       style={{
         width: '350px',
         backgroundColor: '#070B12',

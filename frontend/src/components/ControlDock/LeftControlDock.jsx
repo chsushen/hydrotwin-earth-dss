@@ -428,6 +428,7 @@ export default function LeftControlDock({
         </div>
 
         <button
+          data-testid="calculate-evacuation-btn"
           onClick={onComputeEvacuation}
           disabled={isRouting}
           style={{

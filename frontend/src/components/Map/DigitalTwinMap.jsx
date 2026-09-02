@@ -344,8 +344,8 @@ export default function DigitalTwinMap({
     ];
   }, [selectedCell, regConfig]);
 
-  // Render route either when explicitly requested or at peak storm step >= 18
-  const shouldRenderRoute = activeLayers.routes || (evacuationPlan !== null && evacuationPlan !== undefined);
+  // Render route only when routes layer is explicitly enabled and plan exists
+  const shouldRenderRoute = activeLayers.routes && Boolean(evacuationPlan);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', backgroundColor: '#070B12' }}>
@@ -384,7 +384,7 @@ export default function DigitalTwinMap({
         )}
 
         {/* Dynamic Hyetograph & Multi-Tier Doppler Radar Reflectivity Swaths */}
-        {!shouldRenderRoute && activeLayers.rainfall && (
+        {activeLayers.rainfall && (
           <>
             {/* Outer Stratiform Rainband (25-35 dBZ) */}
             <CircleMarker
@@ -450,7 +450,7 @@ export default function DigitalTwinMap({
         )}
 
         {/* Radar Nowcasting 0-3h Extrapolated Echo (Feature 2) */}
-        {!shouldRenderRoute && activeLayers.nowcasting && (
+        {activeLayers.nowcasting && (
           <>
             <CircleMarker
               center={isMinxiong ? [23.5600, 120.4350] : [11.5420, 76.1350]}
@@ -493,7 +493,7 @@ export default function DigitalTwinMap({
         )}
 
         {/* Dynamic Terrain Deformation / Debris Warping Overlay (Feature 4) */}
-        {!shouldRenderRoute && activeLayers.meshWarping && (
+        {activeLayers.meshWarping && (
           <>
             <CircleMarker
               center={isMinxiong ? [23.5516, 120.4285] : [11.5390, 76.1420]}
@@ -576,8 +576,8 @@ export default function DigitalTwinMap({
           />
         )}
 
-        {/* In Reconnaissance Mode (!shouldRenderRoute), show telemetry stations, shelters, and infrastructure */}
-        {!shouldRenderRoute && telemetryStations.map((station) => (
+        {/* In Reconnaissance Mode, show telemetry stations, shelters, and infrastructure */}
+        {telemetryStations.map((station) => (
           <CircleMarker
             key={station.id}
             center={[station.lat, station.lon]}
@@ -601,8 +601,8 @@ export default function DigitalTwinMap({
           </CircleMarker>
         ))}
 
-        {/* Safe Relief Hubs (Reconnaissance mode only) */}
-        {!shouldRenderRoute && shelters.map((shelter) => (
+        {/* Safe Relief Hubs */}
+        {shelters.map((shelter) => (
           <CircleMarker
             key={shelter.id || shelter.shelter_id}
             center={[shelter.lat, shelter.lon]}
@@ -625,8 +625,8 @@ export default function DigitalTwinMap({
           </CircleMarker>
         ))}
 
-        {/* Critical Lifeline Infrastructure Assets (Reconnaissance mode only) */}
-        {!shouldRenderRoute && activeLayers.infrastructure &&
+        {/* Critical Lifeline Infrastructure Assets */}
+        {activeLayers.infrastructure &&
           infrastructureList.map((infra) => {
             const isCutoff = infra.status === 'CUTOFF_SUBMERGED' || infra.water_depth_m >= 0.30;
             const isAlert = infra.status === 'ALERT' || (infra.water_depth_m >= 0.10 && infra.water_depth_m < 0.30);

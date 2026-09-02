@@ -101,6 +101,7 @@ export default function TimeScrubber({
       {/* Interactive 50-Step Slider Bar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <input
+          data-testid="time-scrubber-slider"
           type="range"
           min="0"
           max={maxSteps}
@@ -123,6 +124,7 @@ export default function TimeScrubber({
         <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <button
             onClick={() => onChangeStep(0)}
+            data-testid="reset-t0-btn"
             title="Reset to t0"
             style={btnStyle}
           >

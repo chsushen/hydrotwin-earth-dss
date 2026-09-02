@@ -113,9 +113,32 @@ class ChromeAutomation:
         self.send_cdp("Page.navigate", {"url": url})
         time.sleep(2.5)
 
-    def capture_screenshot(self, filename, step_title):
+    def capture_screenshot(self, filename, step_title, clip=None, selector=None):
         filepath = os.path.join(RECORDINGS_DIR, filename)
-        res = self.send_cdp("Page.captureScreenshot", {"format": "png"})
+        screenshot_params = {"format": "png"}
+
+        if selector and not clip:
+            rect = self.evaluate(f"""
+                (() => {{
+                    const el = document.querySelector('{selector}');
+                    if (!el) return null;
+                    const r = el.getBoundingClientRect();
+                    return {{ x: Math.max(0, r.x), y: Math.max(0, r.y), width: r.width, height: r.height }};
+                }})()
+            """)
+            if rect and rect.get("width") > 0 and rect.get("height") > 0:
+                clip = {
+                    "x": float(rect["x"]),
+                    "y": float(rect["y"]),
+                    "width": float(rect["width"]),
+                    "height": float(rect["height"]),
+                    "scale": 1.0,
+                }
+
+        if clip:
+            screenshot_params["clip"] = clip
+
+        res = self.send_cdp("Page.captureScreenshot", screenshot_params)
         raw_b64 = res.get("data")
         if not raw_b64:
             raise RuntimeError(f"Failed to capture screenshot for {filename}")
@@ -298,7 +321,11 @@ def run_full_visual_audit():
         time.sleep(0.8)
         is_zh = bot.evaluate("document.body.innerText.includes('全球物理AI水災') || document.body.innerText.includes('淹水計算網格')")
         assert is_zh, "Failed to switch to Traditional Chinese mode"
-        bot.capture_screenshot("05_traditional_chinese_mode.png", "Bilingual Toggle: Traditional Chinese (繁體中文)")
+        bot.capture_screenshot(
+            "05_traditional_chinese_mode.png",
+            "Bilingual Toggle: Traditional Chinese (繁體中文)",
+            clip={"x": 0, "y": 0, "width": 1920, "height": 260, "scale": 1.0}
+        )
 
         # Step 06: Bilingual Toggle Back to English
         bot.evaluate("""
@@ -313,7 +340,11 @@ def run_full_visual_audit():
         is_en = bot.evaluate("document.body.innerText.includes('HydroTwin Earth DSS') || document.body.innerText.includes('Execute 50-Step') || document.body.innerText.includes('50-Step')")
         assert is_en, "Failed to revert to English mode"
         bot.dismiss_all_modals()
-        bot.capture_screenshot("06_english_mode.png", "Bilingual Toggle: Operational English Mode")
+        bot.capture_screenshot(
+            "06_english_mode.png",
+            "Bilingual Toggle: Operational English Mode",
+            clip={"x": 0, "y": 0, "width": 1920, "height": 260, "scale": 1.0}
+        )
 
         # =========================================================================
         # 2. PINN HYDRODYNAMIC SIMULATION & TIMELINE
@@ -366,49 +397,51 @@ def run_full_visual_audit():
         # Step 08: Scrub to T0 (Baseline Dry)
         bot.evaluate("""
             (() => {
-                const sliders = Array.from(document.querySelectorAll('input[type="range"]'));
-                const timeSlider = sliders.find(s => parseInt(s.max, 10) >= 49);
-                if (timeSlider) {
-                    timeSlider.value = 0;
-                    timeSlider.dispatchEvent(new Event('input', { bubbles: true }));
-                    timeSlider.dispatchEvent(new Event('change', { bubbles: true }));
-                } else {
-                    const resetBtn = Array.from(document.querySelectorAll('button')).find(b => b.title && b.title.includes('Reset to t0'));
-                    if (resetBtn) resetBtn.click();
+                const resetBtn = document.querySelector('button[data-testid="reset-t0-btn"]');
+                if (resetBtn) resetBtn.click();
+                const slider = document.querySelector('input[data-testid="time-scrubber-slider"]') ||
+                               Array.from(document.querySelectorAll('input[type="range"]')).find(s => parseInt(s.max, 10) >= 49);
+                if (slider) {
+                    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                    nativeSetter.call(slider, 0);
+                    slider.dispatchEvent(new Event('input', { bubbles: true }));
+                    slider.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             })()
         """)
-        time.sleep(0.8)
+        time.sleep(1.0)
         bot.capture_screenshot("08_timeline_step_t0.png", "Timeline Horizon Step T0 (Pre-Storm Baseline)")
 
         # Step 09: Scrub back to T18 (Peak Storm)
         bot.evaluate("""
             (() => {
-                const sliders = Array.from(document.querySelectorAll('input[type="range"]'));
-                const timeSlider = sliders.find(s => parseInt(s.max, 10) >= 49);
-                if (timeSlider) {
-                    timeSlider.value = 18;
-                    timeSlider.dispatchEvent(new Event('input', { bubbles: true }));
-                    timeSlider.dispatchEvent(new Event('change', { bubbles: true }));
+                const slider = document.querySelector('input[data-testid="time-scrubber-slider"]') ||
+                               Array.from(document.querySelectorAll('input[type="range"]')).find(s => parseInt(s.max, 10) >= 49);
+                if (slider) {
+                    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                    nativeSetter.call(slider, 18);
+                    slider.dispatchEvent(new Event('input', { bubbles: true }));
+                    slider.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             })()
         """)
-        time.sleep(0.8)
+        time.sleep(1.0)
         bot.capture_screenshot("09_timeline_step_t18.png", "Timeline Horizon Step T18 (Peak Cloudburst Surge)")
 
         # Step 10: Scrub to T35 (Recession Limb)
         bot.evaluate("""
             (() => {
-                const sliders = Array.from(document.querySelectorAll('input[type="range"]'));
-                const timeSlider = sliders.find(s => parseInt(s.max, 10) >= 49);
-                if (timeSlider) {
-                    timeSlider.value = 35;
-                    timeSlider.dispatchEvent(new Event('input', { bubbles: true }));
-                    timeSlider.dispatchEvent(new Event('change', { bubbles: true }));
+                const slider = document.querySelector('input[data-testid="time-scrubber-slider"]') ||
+                               Array.from(document.querySelectorAll('input[type="range"]')).find(s => parseInt(s.max, 10) >= 49);
+                if (slider) {
+                    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                    nativeSetter.call(slider, 35);
+                    slider.dispatchEvent(new Event('input', { bubbles: true }));
+                    slider.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             })()
         """)
-        time.sleep(0.8)
+        time.sleep(1.0)
         bot.capture_screenshot("10_timeline_step_t35.png", "Timeline Horizon Step T35 (Recession Limb & Drainage)")
 
         # Play/Pause Toggle test (targets specific play-pause button, preventing accidental modal triggers)
@@ -444,15 +477,17 @@ def run_full_visual_audit():
         print("\n--- Phase C: Smooth Inundation & GIS Operational Layers ---")
         bot.dismiss_all_modals()
 
-        # Step 11: Toggle Radar Swath Layer
+        # Step 11: Toggle Radar Swath Layer & Radar Nowcasting
         bot.evaluate("""
             (() => {
                 const btns = Array.from(document.querySelectorAll('button'));
                 const radarBtn = btns.find(b => b.innerText.includes('Doppler Radar') || b.innerText.includes('降雨雷達'));
                 if (radarBtn) radarBtn.click();
+                const nowcastBtn = btns.find(b => b.innerText.includes('Radar Nowcasting') || b.innerText.includes('雷達外延'));
+                if (nowcastBtn) nowcastBtn.click();
             })()
         """)
-        time.sleep(1.0)
+        time.sleep(1.2)
         bot.capture_screenshot("11_radar_swath_layer.png", "GIS Layer: Doppler Optical-Flow Radar Reflectivity Swath")
 
         # Step 12: Toggle Dynamic Terrain Deformation / Debris Warping Layer
@@ -463,7 +498,7 @@ def run_full_visual_audit():
                 if (warpBtn) warpBtn.click();
             })()
         """)
-        time.sleep(1.0)
+        time.sleep(1.2)
         bot.capture_screenshot("12_insar_mesh_warping_layer.png", "GIS Layer: Dynamic InSAR / LiDAR Bathymetry Warping")
 
         # =========================================================================
@@ -489,27 +524,39 @@ def run_full_visual_audit():
         """)
         time.sleep(0.8)
 
-        # Tab 1: Cell Hydrograph
+        # Tab 1: Cell Hydrograph & Bathymetry
         bot.evaluate("""
             (() => {
                 const btns = Array.from(document.querySelectorAll('button'));
                 const hydroTab = btns.find(b => b.innerText.includes('Cell Hydrograph') || b.innerText.includes('網格歷線'));
                 if (hydroTab) hydroTab.click();
+                const panel = document.querySelector('aside[data-testid="ai-decision-cockpit"]');
+                if (panel) panel.scrollTop = 0;
             })()
         """)
         time.sleep(0.8)
-        bot.capture_screenshot("13_cell_hydrograph_tab.png", "Decision Cockpit Tab 1: Cell Hydrograph & Bathymetry")
+        bot.capture_screenshot(
+            "13_cell_hydrograph_tab.png",
+            "Decision Cockpit Tab 1: Cell Hydrograph & Bathymetry",
+            selector='aside[data-testid="ai-decision-cockpit"]'
+        )
 
-        # Tab 2: Shelter Engine
+        # Tab 2: Shelter Capacity Allocation
         bot.evaluate("""
             (() => {
                 const btns = Array.from(document.querySelectorAll('button'));
                 const shelterTab = btns.find(b => b.innerText.includes('Shelter Engine') || b.innerText.includes('避難收容'));
                 if (shelterTab) shelterTab.click();
+                const panel = document.querySelector('aside[data-testid="ai-decision-cockpit"]');
+                if (panel) panel.scrollTop = 0;
             })()
         """)
         time.sleep(0.8)
-        bot.capture_screenshot("14_shelter_engine_tab.png", "Decision Cockpit Tab 2: Shelter Capacity & Real-Time Allocation")
+        bot.capture_screenshot(
+            "14_shelter_engine_tab.png",
+            "Decision Cockpit Tab 2: Shelter Capacity & Real-Time Allocation",
+            selector='aside[data-testid="ai-decision-cockpit"]'
+        )
 
         # Tab 3: Sluice / Floodgates Actuation
         bot.evaluate("""
@@ -519,17 +566,23 @@ def run_full_visual_audit():
                 if (floodgateTab) floodgateTab.click();
             })()
         """)
-        time.sleep(0.8)
-        # Toggle manual override
+        time.sleep(0.6)
+        # Toggle manual override to activate 85% aperture and pumps
         bot.evaluate("""
             (() => {
                 const btns = Array.from(document.querySelectorAll('button'));
                 const overrideBtn = btns.find(b => b.innerText.includes('OVERRIDE') || b.innerText.includes('自動水門控制'));
                 if (overrideBtn) overrideBtn.click();
+                const panel = document.querySelector('aside[data-testid="ai-decision-cockpit"]');
+                if (panel) panel.scrollTop = 0;
             })()
         """)
-        time.sleep(0.5)
-        bot.capture_screenshot("15_floodgate_actuation_tab.png", "Decision Cockpit Tab 3: Automated Hydraulic Actuation Controller")
+        time.sleep(0.8)
+        bot.capture_screenshot(
+            "15_floodgate_actuation_tab.png",
+            "Decision Cockpit Tab 3: Automated Hydraulic Actuation Controller",
+            selector='aside[data-testid="ai-decision-cockpit"]'
+        )
 
         # Tab 4: SVI Dispatch
         bot.evaluate("""
@@ -537,10 +590,16 @@ def run_full_visual_audit():
                 const btns = Array.from(document.querySelectorAll('button'));
                 const sviTab = btns.find(b => b.innerText.includes('SVI Dispatch') || b.innerText.includes('弱勢疏散'));
                 if (sviTab) sviTab.click();
+                const panel = document.querySelector('aside[data-testid="ai-decision-cockpit"]');
+                if (panel) panel.scrollTop = 0;
             })()
         """)
         time.sleep(0.8)
-        bot.capture_screenshot("16_svi_dispatch_tab.png", "Decision Cockpit Tab 4: Social Vulnerability Index Priority Evacuation")
+        bot.capture_screenshot(
+            "16_svi_dispatch_tab.png",
+            "Decision Cockpit Tab 4: Social Vulnerability Index Priority Evacuation",
+            selector='aside[data-testid="ai-decision-cockpit"]'
+        )
 
         # =========================================================================
         # 5. DYNAMIC SAFE EVACUATION ROUTING (2-MARKER RULE)
@@ -569,14 +628,25 @@ def run_full_visual_audit():
         print("  Computing Dijkstra safe evacuation corridor avoiding submerged bottlenecks...")
         bot.evaluate("""
             (() => {
-                const btns = Array.from(document.querySelectorAll('button'));
-                const routeBtn = btns.find(b =>
-                    b.innerText.includes('Calculate Safe') || b.innerText.includes('規劃安全撤離') || b.innerText.includes('Safe Evacuation')
-                );
-                if (routeBtn) routeBtn.click();
+                const btn = document.querySelector('button[data-testid="calculate-evacuation-btn"]') ||
+                            Array.from(document.querySelectorAll('button')).find(b =>
+                                b.innerText.includes('Calculate Safe') || b.innerText.includes('規劃安全撤離') || b.innerText.includes('Safe Evacuation')
+                            );
+                if (btn) btn.click();
             })()
         """)
-        time.sleep(1.5)
+        time.sleep(2.0)
+
+        # Zoom into route for high-resolution clarity
+        bot.evaluate("""
+            (() => {
+                const zoomIn = document.querySelector('.leaflet-control-zoom-in');
+                if (zoomIn) {
+                    zoomIn.click();
+                }
+            })()
+        """)
+        time.sleep(1.0)
 
         # Assert 2-Marker Rule: Origin Pin and Shelter Pin
         marker_check = bot.evaluate("""

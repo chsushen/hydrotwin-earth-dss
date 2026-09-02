@@ -58,7 +58,7 @@ export default function App() {
     rainfall: true,
     depth: true,
     infrastructure: true,
-    routes: true,
+    routes: false,
     analytics: false,
     nowcasting: false,
     meshWarping: false,
@@ -276,7 +276,7 @@ export default function App() {
 
   // Re-route dynamically when scrubbing time horizon if routes are active
   useEffect(() => {
-    if (selectedOrigin && (activeLayers.routes || currentStep >= 18)) {
+    if (selectedOrigin && activeLayers.routes) {
       handleComputeEvacuation(selectedOrigin, currentStep);
     }
   }, [currentStep, currentRegion]);
