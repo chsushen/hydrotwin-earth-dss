@@ -137,6 +137,8 @@ export default function TimeScrubber({
           </button>
           <button
             onClick={() => onTogglePlay(!isPlaying)}
+            data-testid="play-pause-btn"
+            title={isPlaying ? "Pause Simulation" : "Play Simulation"}
             style={{
               ...btnStyle,
               backgroundColor: isPlaying ? '#EF4444' : '#0284C7',

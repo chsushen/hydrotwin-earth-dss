@@ -14,6 +14,16 @@ export default function CapAlertModal({ isOpen, onClose }) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleCopy = () => {
@@ -30,6 +40,10 @@ export default function CapAlertModal({ isOpen, onClose }) {
 
   return (
     <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      data-testid="cap-modal"
       style={{
         position: 'fixed',
         inset: 0,
@@ -94,6 +108,8 @@ export default function CapAlertModal({ isOpen, onClose }) {
 
           <button
             onClick={onClose}
+            data-testid="modal-close-btn"
+            aria-label="Close modal"
             style={{
               background: 'none',
               border: 'none',

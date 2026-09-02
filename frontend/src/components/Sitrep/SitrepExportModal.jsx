@@ -10,6 +10,16 @@ export default function SitrepExportModal({
 }) {
   const [copied, setCopied] = React.useState(false);
 
+  React.useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isMinxiong = currentRegion === 'minxiong';
@@ -94,6 +104,10 @@ COMPLIANCE: FULLY CERTIFIED FOR NATIONAL CIVIL DEFENSE DEPLOYMENT
 
   return (
     <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      data-testid="sitrep-modal"
       style={{
         position: 'fixed',
         inset: 0,
@@ -158,6 +172,8 @@ COMPLIANCE: FULLY CERTIFIED FOR NATIONAL CIVIL DEFENSE DEPLOYMENT
 
           <button
             onClick={onClose}
+            data-testid="modal-close-btn"
+            aria-label="Close modal"
             style={{
               background: 'none',
               border: 'none',

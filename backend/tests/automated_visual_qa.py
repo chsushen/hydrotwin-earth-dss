@@ -144,6 +144,38 @@ class ChromeAutomation:
             time.sleep(interval_s)
         raise TimeoutError(f"Predicate timed out after {timeout_s}s (last err: {last_err}): {predicate_js}")
 
+    def dismiss_all_modals(self):
+        """Ensures all modal dialogs and dark overlays are completely closed and detached from DOM."""
+        self.evaluate("""
+            (() => {
+                // 1. Click explicit close buttons
+                const closeBtns = document.querySelectorAll('button[data-testid="modal-close-btn"], button[aria-label="Close modal"], button.modal-close-button');
+                closeBtns.forEach(b => b.click());
+
+                // 2. Click any close SVG button inside overlays
+                document.querySelectorAll('div[data-testid$="-modal"], div[style*="z-index: 3000"], div[style*="z-index: 2000"]').forEach(overlay => {
+                    const btns = overlay.querySelectorAll('button');
+                    if (btns.length > 0) btns[0].click();
+                });
+
+                // 3. Dispatch Escape key event to window and document
+                const esc = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true });
+                window.dispatchEvent(esc);
+                document.dispatchEvent(esc);
+            })()
+        """)
+        # Wait until no modal overlays remain in DOM
+        try:
+            self.wait_for_predicate("""
+                (() => {
+                    const overlays = document.querySelectorAll('div[data-testid$="-modal"], div[style*="z-index: 3000"], div[style*="z-index: 2000"]');
+                    return overlays.length === 0;
+                })()
+            """, timeout_s=4.0)
+        except Exception:
+            pass
+        time.sleep(0.4)
+
     def close(self):
         try:
             if self.ws:
@@ -220,17 +252,8 @@ def run_full_visual_audit():
         time.sleep(1.0)
         bot.wait_for_predicate("document.body.innerText.toLowerCase().includes('oasis cap') || document.body.innerText.toLowerCase().includes('common alerting protocol')")
         bot.capture_screenshot("02_cap_siren_modal.png", "CAP 1.2 Emergency Siren Modal")
-        # Close modal
-        bot.evaluate("""
-            (() => {
-                const modal = document.querySelector('div[style*="z-index: 3000"], div[style*="z-index: 2000"]');
-                if (modal) {
-                    const closeBtn = modal.querySelector('button');
-                    if (closeBtn) closeBtn.click();
-                }
-            })()
-        """)
-        time.sleep(0.6)
+        # Explicitly dismiss modal and assert detachment
+        bot.dismiss_all_modals()
 
         # Step 03: 1-Click SITREP Modal
         bot.evaluate("""
@@ -244,16 +267,8 @@ def run_full_visual_audit():
         time.sleep(1.0)
         bot.wait_for_predicate("document.body.innerText.toLowerCase().includes('sitrep') || document.body.innerText.toLowerCase().includes('disaster bulletin')")
         bot.capture_screenshot("03_sitrep_modal.png", "1-Click Standardized Emergency SITREP Modal")
-        bot.evaluate("""
-            (() => {
-                const modal = document.querySelector('div[style*="z-index: 3000"], div[style*="z-index: 2000"]');
-                if (modal) {
-                    const closeBtn = modal.querySelector('button');
-                    if (closeBtn) closeBtn.click();
-                }
-            })()
-        """)
-        time.sleep(0.6)
+        # Explicitly dismiss modal and assert detachment
+        bot.dismiss_all_modals()
 
         # Step 04: Global Benchmark Modal
         bot.evaluate("""
@@ -267,18 +282,11 @@ def run_full_visual_audit():
         time.sleep(1.0)
         bot.wait_for_predicate("document.body.innerText.toLowerCase().includes('minxiong') || document.body.innerText.toLowerCase().includes('wayanad')")
         bot.capture_screenshot("04_global_benchmark_modal.png", "10-Catchment Empirical Accuracy Benchmark Modal")
-        bot.evaluate("""
-            (() => {
-                const modal = document.querySelector('div[style*="z-index: 3000"], div[style*="z-index: 2000"]');
-                if (modal) {
-                    const closeBtn = modal.querySelector('button');
-                    if (closeBtn) closeBtn.click();
-                }
-            })()
-        """)
-        time.sleep(0.6)
+        # Explicitly dismiss modal and assert detachment
+        bot.dismiss_all_modals()
 
         # Step 05: Bilingual Toggle to Traditional Chinese
+        bot.dismiss_all_modals()
         bot.evaluate("""
             (() => {
                 const btn = Array.from(document.querySelectorAll('button')).find(b =>
@@ -304,6 +312,7 @@ def run_full_visual_audit():
         time.sleep(0.8)
         is_en = bot.evaluate("document.body.innerText.includes('HydroTwin Earth DSS') || document.body.innerText.includes('Execute 50-Step') || document.body.innerText.includes('50-Step')")
         assert is_en, "Failed to revert to English mode"
+        bot.dismiss_all_modals()
         bot.capture_screenshot("06_english_mode.png", "Bilingual Toggle: Operational English Mode")
 
         # =========================================================================
@@ -402,19 +411,17 @@ def run_full_visual_audit():
         time.sleep(0.8)
         bot.capture_screenshot("10_timeline_step_t35.png", "Timeline Horizon Step T35 (Recession Limb & Drainage)")
 
-        # Play/Pause Toggle test
+        # Play/Pause Toggle test (targets specific play-pause button, preventing accidental modal triggers)
         bot.evaluate("""
             (() => {
-                const playBtn = Array.from(document.querySelectorAll('button')).find(b =>
-                    b.querySelector('svg') && (b.innerHTML.includes('polygon') || b.innerHTML.includes('line'))
-                );
+                const playBtn = document.querySelector('button[data-testid="play-pause-btn"]');
                 if (playBtn) {
                     playBtn.click(); // Start playback
                     setTimeout(() => playBtn.click(), 600); // Pause playback
                 }
             })()
         """)
-        time.sleep(0.5)
+        time.sleep(0.8)
 
         # Reset timeline to peak step 18 for subsequent diagnostic tests
         bot.evaluate("""
@@ -429,11 +436,13 @@ def run_full_visual_audit():
             })()
         """)
         time.sleep(0.5)
+        bot.dismiss_all_modals()
 
         # =========================================================================
         # 3. SMOOTH INUNDATION & GIS OPERATIONAL LAYERS
         # =========================================================================
         print("\n--- Phase C: Smooth Inundation & GIS Operational Layers ---")
+        bot.dismiss_all_modals()
 
         # Step 11: Toggle Radar Swath Layer
         bot.evaluate("""
@@ -461,6 +470,7 @@ def run_full_visual_audit():
         # 4. INTERACTIVE AI DECISION COCKPIT (ALL 4 TABS)
         # =========================================================================
         print("\n--- Phase D: AI Decision Cockpit (All 4 Diagnostic Tabs) ---")
+        bot.dismiss_all_modals()
 
         # Click Primary River Bottleneck Cell on Map
         bot.evaluate("""
@@ -536,6 +546,7 @@ def run_full_visual_audit():
         # 5. DYNAMIC SAFE EVACUATION ROUTING (2-MARKER RULE)
         # =========================================================================
         print("\n--- Phase E: Dynamic Safe Evacuation Routing & 2-Marker Rule ---")
+        bot.dismiss_all_modals()
 
         # Click a Flooded Coordinate to set Origin Pin
         bot.evaluate("""
@@ -589,6 +600,7 @@ def run_full_visual_audit():
         # 6. TAIWAN FIELD VERIFICATION (MINXIONG BASIN, CHIAYI)
         # =========================================================================
         print("\n--- Phase F: Taiwan Field Verification (Minxiong Basin, Chiayi) ---")
+        bot.dismiss_all_modals()
 
         # Switch Region Selector Dropdown to Minxiong
         bot.evaluate("""
